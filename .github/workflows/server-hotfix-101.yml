@@ -1,0 +1,42 @@
+name: Verify Next server quota fix 1.0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/server-hotfix-101.yml']
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    env:
+      GOMAXPROCS: '2'
+      GOFLAGS: '-p=2'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go_client/go.mod
+          cache-dependency-path: go.sum
+      - name: Server race and real quota handler regressions
+        run: go test -race -count=1 -timeout=180s ./server/...
+      - name: Build Linux server candidate
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/server-fix"
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$RUNNER_TEMP/server-fix/Graphite-Next-server-linux-amd64-1.0.1" ./server
+          "$RUNNER_TEMP/server-fix/Graphite-Next-server-linux-amd64-1.0.1" -upgrade-check
+          cd "$RUNNER_TEMP/server-fix"
+          sha256sum Graphite-Next-server-linux-amd64-1.0.1 > SHA256SUMS.txt
+      - name: Stage verified server candidate, not an Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create server-fix-1.0.1 "$RUNNER_TEMP/server-fix/Graphite-Next-server-linux-amd64-1.0.1" "$RUNNER_TEMP/server-fix/SHA256SUMS.txt" --target "$GITHUB_SHA" --prerelease --latest=false --title 'Technical Next server quota candidate — не APK' --notes 'Linux amd64 server candidate after server race and quota regression tests. Does not restart or modify the production VPS automatically. Not an Android application; stable Next release remains Latest.'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: server-101-diagnostics
+          path: /tmp/nonexistent-ignored
+          if-no-files-found: ignore

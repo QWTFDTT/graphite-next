@@ -1,0 +1,58 @@
+Wrote HTML report to file:///home/runner/work/graphite-next/graphite-next/app/build/reports/lint-results-release.html
+Wrote SARIF report to file:///home/runner/work/graphite-next/graphite-next/app/build/reports/lint-results-release.sarif
+Lint found 2 errors, 116 warnings and 3 hints. First failure:
+/home/runner/work/graphite-next/graphite-next/app/src/main/java/com/wdtt/client/QuickToggleTileService.kt:121: Error: TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead. [StartActivityAndCollapseDeprecated]
+                startActivityAndCollapse(intent)
+                                         ~~~~~~
+
+
+> Task :app:lintRelease FAILED
+Lint found 2 errors, 116 warnings, 3 hints. First failure:
+
+/home/runner/work/graphite-next/graphite-next/app/src/main/java/com/wdtt/client/QuickToggleTileService.kt:121: Error: TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead. [StartActivityAndCollapseDeprecated]
+                startActivityAndCollapse(intent)
+                                         ~~~~~~
+
+   Explanation for issues of type "StartActivityAndCollapseDeprecated":
+   TileService#startActivityAndCollapse(Intent) has been deprecated, and will
+   throw an UnsupportedOperationException if used in apps targeting Android
+[Incubating] Problems report is available at: file:///home/runner/work/graphite-next/graphite-next/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:lintRelease' (registered by plugin 'com.android.internal.application').
+> Lint found errors in the project; aborting build.
+  
+  Fix the issues identified by lint, or create a baseline to see only new errors.
+  To create a baseline, run `gradlew updateLintBaseline` after adding the following to the module's build.gradle file:
+  ```
+  android {
+      lint {
+          baseline = file("lint-baseline.xml")
+      }
+  For more details, see https://developer.android.com/studio/write/lint#snapshot
+  
+  Lint found 2 errors, 116 warnings, 3 hints. First failure:
+  
+  /home/runner/work/graphite-next/graphite-next/app/src/main/java/com/wdtt/client/QuickToggleTileService.kt:121: Error: TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead. [StartActivityAndCollapseDeprecated]
+                  startActivityAndCollapse(intent)
+                                           ~~~~~~
+  
+     Explanation for issues of type "StartActivityAndCollapseDeprecated":
+     TileService#startActivityAndCollapse(Intent) has been deprecated, and will
+     throw an UnsupportedOperationException if used in apps targeting Android
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 5m 10s
+47 actionable tasks: 47 executed
+<issue id="StartActivityAndCollapseDeprecated" severity="Error" message="TileService#startActivityAndCollapse(Intent) is deprecated. Use TileService#startActivityAndCollapse(PendingIntent) instead." category="Correctness" priority="6" summary="TileService.startActivityAndCollapse(Intent) is deprecated" explanation="`TileService#startActivityAndCollapse(Intent)` has been deprecated, and will throw an `UnsupportedOperationException` if used in apps targeting Android versions UpsideDownCake and higher. Convert the Intent to a PendingIntent." errorLine1="                startActivityAndCollapse(intent)" errorLine2="                                         ~~~~~~">
+        <location file="/home/runner/work/graphite-next/graphite-next/app/src/main/java/com/wdtt/client/QuickToggleTileService.kt" line="121" column="42" />
+    </issue>
+
+    
+<issue id="AppLinkUrlError" severity="Error" message="At least one `host` must be specified" category="Correctness" priority="5" summary="URI invalid" explanation="Ensure your intent filter has the documented elements for deep links, web links, or Android App Links." url="https://developer.android.com/training/app-links" urls="https://developer.android.com/training/app-links,https://g.co/AppIndexing/AndroidStudio" errorLine1="                &lt;data android:scheme=&quot;content&quot; android:mimeType=&quot;*/*&quot; android:pathPattern=&quot;.*\\.conf&quot; /&gt;" errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location file="/home/runner/work/graphite-next/graphite-next/app/src/main/AndroidManifest.xml" line="68" column="17" />
+    </issue>
+
+    

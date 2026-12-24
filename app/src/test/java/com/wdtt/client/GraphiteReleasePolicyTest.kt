@@ -22,10 +22,16 @@ class GraphiteReleasePolicyTest {
  @Test fun rejectsEmpty(){assertFalse(isTrustedGraphiteApkUrl(""));assertFalse(isTrustedGraphiteApkUrl(null))}
  @Test fun rejectsTraversal(){assertFalse(isTrustedGraphiteApkUrl(apk.replace("v1.1.1/","../v1.1.1/")))}
  @Test fun rejectsWrongPort(){assertFalse(isTrustedGraphiteApkUrl(apk.replace("github.com/","github.com:8443/")))}
- @Test fun hotfixIsNewerThanBothBrokenReleases(){
-  assertTrue(isNewerVersion("1.2.8",BuildConfig.VERSION_NAME))
-  assertTrue(isNewerVersion("1.2.9",BuildConfig.VERSION_NAME))
-  assertTrue("APK code must exceed both published build-13 releases",BuildConfig.VERSION_CODE>13)
+ @Test fun legacyVersionComparatorRegressions(){
+  assertTrue(isNewerVersion("1.2.8","1.2.24"))
+  assertTrue(isNewerVersion("1.2.9","1.2.24"))
+ }
+ @Test fun nextHasIndependentInitialVersionSpace(){
+  assertEquals("net.graphite.next",BuildConfig.APPLICATION_ID)
+  assertEquals("1.0.0",BuildConfig.VERSION_NAME)
+  assertEquals(1,BuildConfig.VERSION_CODE)
+  assertTrue(isNewerVersion("0.9.0",BuildConfig.VERSION_NAME))
+  assertFalse(isNewerVersion(BuildConfig.VERSION_NAME,BuildConfig.VERSION_NAME))
  }
  @Test fun sameVersion(){assertFalse(isNewerVersion("1.1.1","v1.1.1"))}
  @Test fun updatesBothOldVersions(){assertTrue(isNewerVersion("1.0.0","v1.1.1"));assertTrue(isNewerVersion("1.1.0","v1.1.1"))}

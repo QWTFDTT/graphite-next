@@ -2,6 +2,12 @@ import hashlib,json,os,pathlib,re,stat,subprocess,sys,urllib.request,ssl,zipfile
 R=pathlib.Path.cwd();OUT=pathlib.Path(os.environ['RUNNER_TEMP'])/'graphite-next-build';OUT.mkdir(exist_ok=True)
 def require(ok,message):
  if not ok:raise RuntimeError(message)
+subprocess.run(['git','config','user.name','github-actions[bot]'],check=True)
+subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
+if sys.argv[1]=='import' and (R/'go.mod').is_file():
+ require('applicationId = "net.graphite.next"' in (R/'app/build.gradle.kts').read_text(),'Wrong application')
+ print('Using the committed Graphite Next source already present in this checkout.')
+ sys.exit(0)
 if sys.argv[1]=='import':
  m=json.loads((R/'bootstrap/source.json').read_text());p=OUT/'input-source.zip'
  context=ssl.create_default_context(cafile=str(R/'bootstrap/delivery-ca.crt'))

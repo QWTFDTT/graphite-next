@@ -57,7 +57,10 @@ jobs:
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/next-python.log"
           find app/src/main/assets -type d -name __pycache__ -prune -exec rm -rf -- {} +
       - name: JVM tests, strict release lint and release APKs
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease 2>&1 | tee "$RUNNER_TEMP/next-gradle.log"
       - name: Verify build proof and package unsigned owner-only staging bundle
         run: python3 bootstrap/build.py stage
       - name: Publish clearly labelled temporary unsigned staging bundle
@@ -68,6 +71,31 @@ jobs:
           set -euo pipefail
           COMMIT="$(git rev-parse HEAD)"
           gh release create build-1.0.0 "$RUNNER_TEMP/graphite-next-build/Graphite-Next-1.0.0-UNSIGNED-BUILD.zip" --repo QWTFDTT/graphite-next --target "$COMMIT" --prerelease --latest=false --title 'INTERNAL unsigned build — НЕ устанавливать' --notes 'Временный технический ZIP: неподписанные APK, исходники и результаты проверок. Это НЕ готовый выпуск приложения. Оригинальный приватный ключ владельца не запрашивался; он используется отдельно. После подписания этот технический prerelease будет удалён. Real-device and four-hour VK/TURN tests have not been performed.'
+      - name: Preserve actual JVM or lint failure diagnostics
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path('app/build');out=[]
+          log=pathlib.Path(os.environ['RUNNER_TEMP'])/'next-gradle.log'
+          if log.exists():
+            lines=log.read_text().splitlines();chosen=set()
+            for i,line in enumerate(lines):
+              if re.search(r'\be: |\berror:|FAILURE:|What went wrong|Execution failed|Caused by:|FAILED|Lint found',line):chosen.update(range(max(0,i-2),min(len(lines),i+9)))
+            out.extend(lines[i] for i in sorted(chosen))
+          for p in root.rglob('*.xml'):
+            if 'test-results' not in str(p) and 'lint-results' not in p.name:continue
+            try:x=ET.parse(p).getroot()
+            except ET.ParseError:continue
+            for e in x.iter():
+              if e.tag in ('failure','error') or e.tag=='issue' and e.get('severity') in ('Error','Fatal'):out.append(ET.tostring(e,encoding='unicode')[:10000])
+          p=pathlib.Path('diagnostics/latest-build-errors.txt');p.parent.mkdir(exist_ok=True);p.write_text('\n'.join(out)[-45000:]+'\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add diagnostics/latest-build-errors.txt
+          git diff --cached --quiet || git commit -m 'Record actual build failure without bypassing checks'
+          git push origin HEAD:main
       - name: Keep diagnostic test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -77,3 +105,5 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            build/reports/
+            ${{ runner.temp }}/next-gradle.log

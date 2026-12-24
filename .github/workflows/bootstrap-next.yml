@@ -1,0 +1,79 @@
+name: Bootstrap Graphite Next 1.0.0 verified build
+on:
+  push:
+    branches: [main]
+    paths: ['bootstrap/source.json', '.github/workflows/bootstrap-next.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: graphite-next-bootstrap-100
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GOMAXPROCS: '2'
+      GOFLAGS: '-p=2'
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify pinned source and import GPL project
+        run: python3 bootstrap/build.py import
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go_client/go.mod
+          cache-dependency-path: |
+            go_client/go.sum
+            go.sum
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android SDK and stable NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+      - name: Client race tests
+        working-directory: go_client
+        run: |
+          go test -race -count=1 -timeout=300s ./...
+          touch "$RUNNER_TEMP/next-client-race.ok"
+      - name: Server race tests
+        run: |
+          go test -race -count=1 -timeout=180s ./server/...
+          touch "$RUNNER_TEMP/next-server-race.ok"
+      - name: Python regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/next-python.log"
+          find app/src/main/assets -type d -name __pycache__ -prune -exec rm -rf -- {} +
+      - name: JVM tests, strict release lint and release APKs
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+      - name: Verify build proof and package unsigned owner-only staging bundle
+        run: python3 bootstrap/build.py stage
+      - name: Publish clearly labelled temporary unsigned staging bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT="$(git rev-parse HEAD)"
+          gh release create build-1.0.0 "$RUNNER_TEMP/graphite-next-build/Graphite-Next-1.0.0-UNSIGNED-BUILD.zip" --repo QWTFDTT/graphite-next --target "$COMMIT" --prerelease --latest=false --title 'INTERNAL unsigned build — НЕ устанавливать' --notes 'Временный технический ZIP: неподписанные APK, исходники и результаты проверок. Это НЕ готовый выпуск приложения. Оригинальный приватный ключ владельца не запрашивался; он используется отдельно. После подписания этот технический prerelease будет удалён. Real-device and four-hour VK/TURN tests have not been performed.'
+      - name: Keep diagnostic test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: next-100-test-reports
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/
+            app/build/test-results/

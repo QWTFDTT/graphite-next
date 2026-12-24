@@ -40,9 +40,7 @@ elif sys.argv[1]=='stage':
  require(match and '\nOK\n' in python_log,'Missing successful Python test results')
  require((pathlib.Path(os.environ['RUNNER_TEMP'])/'next-client-race.ok').exists() and (pathlib.Path(os.environ['RUNNER_TEMP'])/'next-server-race.ok').exists(),'Missing native tests')
  require(not any('__pycache__' in name or name.endswith('.pyc') for f in files for name in zipfile.ZipFile(f).namelist()),'Python cache inside APK')
- subprocess.run(['git','add','--all'],check=True)
- if subprocess.run(['git','diff','--cached','--quiet']).returncode:
-  subprocess.run(['git','commit','-m','Record exact source inputs after verified release build'],check=True);subprocess.run(['git','push','origin','HEAD:main'],check=True)
+ require(subprocess.run(['git','diff','--quiet']).returncode==0,'Build changed tracked source: commit it before release, never rewrite the tested source during staging')
  commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
  subprocess.run(['git','archive','--format=zip','--output',str(OUT/'Graphite-Next-1.0.1-source.zip'),'HEAD'],check=True)
  report={'application_id':'net.graphite.next','version':'1.0.1','versionCode':2,'expected_certificate_sha256':'4393a26331007acda834f5e4945e2fdbb6dde3514070584d40ad269b65ade2cf','signing_state':'unsigned; owner signing required','source_commit':commit,'workflow_run':os.environ['GITHUB_RUN_ID'],'jvm':totals,'python':{'tests':int(match[1]),'failures':0,'errors':0},'client_race_tests':'passed','server_race_tests':'passed','android_release_build':'passed','android_release_lint':'passed','server':json.loads((R/'app/src/main/assets/server-update.json').read_text()),'go_version':subprocess.check_output(['go','version'],text=True).strip(),'device_tests':'Not performed: physical phones, Xiaomi/HyperOS, four-hour VK/TURN, network changes, battery and speed.'}

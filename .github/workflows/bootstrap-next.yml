@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: graphite-next-bootstrap-101
+  group: graphite-next-verified-101
   cancel-in-progress: false
 jobs:
   build:
@@ -29,8 +29,6 @@ jobs:
           cache-dependency-path: |
             go_client/go.sum
             go.sum
-      - name: Normalize changed Go source
-        run: gofmt -w server/admin_quota_test.go server/graphite_subscriptions.go
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

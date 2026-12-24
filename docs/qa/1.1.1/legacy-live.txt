@@ -1,0 +1,49 @@
+UI:                 Ваш сервер        IPv4 или домен    56000    Порт TURN-туннеля        Пароль WDTT        Ссылки звонков · необязательно      Сохранить      Отмена   
+UI:                 Ваш сервер        IPv4 или домен    56000    Порт TURN-туннеля        Пароль WDTT        Ссылки звонков · необязательно      Сохранить      Отмена   
+UI:             GRAPHITE  VK / TURN     Настроить сервер       Настройки      Сервер    Диагностика    Потоки на звонок  4 · рекомендуется 4        Обновления  Проверять каждые 12 часов        Доступна v1.1.1    Обновить           Туннель Туннель       Маршруты Маршруты       Настройки Настройки   
+UI:             GRAPHITE  VK / TURN     Настроить сервер           Диагностика    Потоки на звонок  4 · рекомендуется 4        Обновления  Проверять каждые 12 часов        Доступна v1.1.1    Обновить    Graphite 1.0.0    Исходный код · GPLv3           Туннель Туннель       Маршруты Маршруты       Настройки Настройки   
+/sdcard/qa.png: 1 file pulled, 0 skipped. 25.0 MB/s (163455 bytes in 0.006s)
+UI:             GRAPHITE  VK / TURN     Настроить сервер           Диагностика    Потоки на звонок  4 · рекомендуется 4        Обновления  Проверять каждые 12 часов        Загрузка 22%    Проверка…    Graphite 1.0.0    Исходный код · GPLv3           Туннель Туннель       Маршруты Маршруты       Настройки Настройки   
+UI:             GRAPHITE  VK / TURN     Настроить сервер           Диагностика    Потоки на звонок  4 · рекомендуется 4        Обновления  Проверять каждые 12 часов        Готово к установке    Обновить    Graphite 1.0.0    Исходный код · GPLv3           Туннель Туннель       Маршруты Маршруты       Настройки Настройки   
+UI:           Open with                      Graphite              Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+UI:           Open with                      Graphite        Package installer        Just once  Always 
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/home/runner/work/graphite-vk/graphite-vk/project/tooling/graphite_update_smoke_111.py", line 58, in legacy_update
+    assert installer,'Package installer did not open'
+           ^^^^^^^^^
+AssertionError: Package installer did not open
+/sdcard/qa.png: 1 file pulled, 0 skipped. 42.2 MB/s (108601 bytes in 0.002s)
+
+Fri Dec  4 16:05:45 UTC 2026
+
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+  File "/home/runner/work/graphite-vk/graphite-vk/project/tooling/graphite_update_smoke_111.py", line 58, in legacy_update
+    assert installer,'Package installer did not open'
+           ^^^^^^^^^
+AssertionError: Package installer did not open

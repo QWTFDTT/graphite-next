@@ -1,0 +1,9 @@
+{
+  "application_id": "net.graphite.next",
+  "app_name": "Graphite Next",
+  "initial_version": "1.0.0",
+  "initial_version_code": 1,
+  "repository": "https://github.com/QWTFDTT/graphite-next",
+  "key_alias": "graphite-next-release",
+  "certificate_sha256": "4393a26331007acda834f5e4945e2fdbb6dde3514070584d40ad269b65ade2cf"
+}

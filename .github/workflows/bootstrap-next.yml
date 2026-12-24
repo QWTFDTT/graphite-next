@@ -1,3 +1,4 @@
+# Strict fresh verification after fixing legacy tile API and content-URI manifest errors.
 name: Bootstrap Graphite Next 1.0.0 verified build
 on:
   push:

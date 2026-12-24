@@ -11,3 +11,10 @@ class NextIdentity(unittest.TestCase):
   for e in ET.parse(M/'res/xml/shortcuts.xml').getroot().iter('intent'):self.assertEqual('net.graphite.next',e.get('{http://schemas.android.com/apk/res/android}targetPackage'))
  def test_provider(self):
   s=(M/'AndroidManifest.xml').read_text();self.assertIn('${applicationId}.fileprovider',s);self.assertIn('android:label="Graphite Next"',s);self.assertNotIn('net.qwdtt.client',s)
+  tile=(M/'java/com/wdtt/client/QuickToggleTileService.kt').read_text()
+  self.assertNotIn('startActivityAndCollapse(intent)',tile)
+  self.assertIn('startActivityAndCollapse(pendingIntent)',tile)
+  self.assertIn('pendingIntent.send()',tile)
+  namespace='{http://schemas.android.com/apk/res/android}'
+  for e in ET.parse(M/'AndroidManifest.xml').getroot().iter('data'):
+   if e.get(namespace+'pathPattern') is not None:self.assertTrue(e.get(namespace+'host'))

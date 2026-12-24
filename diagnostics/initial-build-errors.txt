@@ -1,0 +1,134 @@
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteSshUploadPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteSshUploadPolicyTest', 'tests': '7', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.338Z', 'hostname': 'runnervmee2he', 'time': '0.009'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.ConnectionStartupPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.ConnectionStartupPolicyTest', 'tests': '8', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.421Z', 'hostname': 'runnervmee2he', 'time': '0.02'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRoutingChoiceTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRoutingChoiceTest', 'tests': '7', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.317Z', 'hostname': 'runnervmee2he', 'time': '0.001'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteTeamsPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteTeamsPolicyTest', 'tests': '5', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.348Z', 'hostname': 'runnervmee2he', 'time': '0.006'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRuntimePolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRuntimePolicyTest', 'tests': '9', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.326Z', 'hostname': 'runnervmee2he', 'time': '0.005'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteBypassRuleInputTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteBypassRuleInputTest', 'tests': '7', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.584Z', 'hostname': 'runnervmee2he', 'time': '0.006'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRepair1218Test.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRepair1218Test', 'tests': '10', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.290Z', 'hostname': 'runnervmee2he', 'time': '0.016'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteAutomaticRoutingTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteAutomaticRoutingTest', 'tests': '10', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.547Z', 'hostname': 'runnervmee2he', 'time': '0.024'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteControlRouteTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteControlRouteTest', 'tests': '3', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.601Z', 'hostname': 'runnervmee2he', 'time': '0.005'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteOfflineProfileTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteOfflineProfileTest', 'tests': '5', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.637Z', 'hostname': 'runnervmee2he', 'time': '0.002'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteReliabilityTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteReliabilityTest', 'tests': '13', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.662Z', 'hostname': 'runnervmee2he', 'time': '0.626'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.AccountWorkersTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.AccountWorkersTest', 'tests': '5', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.362Z', 'hostname': 'runnervmee2he', 'time': '0.054'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteCompatibilityPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteCompatibilityPolicyTest', 'tests': '16', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.592Z', 'hostname': 'runnervmee2he', 'time': '0.007'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteMultiChannelTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteMultiChannelTest', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.617Z', 'hostname': 'runnervmee2he', 'time': '0.017'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteBootstrapPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteBootstrapPolicyTest', 'tests': '12', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.574Z', 'hostname': 'runnervmee2he', 'time': '0.007'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteServerUpdatePolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteServerUpdatePolicyTest', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.335Z', 'hostname': 'runnervmee2he', 'time': '0.001'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteAdminListPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteAdminListPolicyTest', 'tests': '6', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.462Z', 'hostname': 'runnervmee2he', 'time': '0.003'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRoutingListPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRoutingListPolicyTest', 'tests': '10', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.320Z', 'hostname': 'runnervmee2he', 'time': '0.002'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.VkApiJoinTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.VkApiJoinTest', 'tests': '3', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.363Z', 'hostname': 'runnervmee2he', 'time': '0.006'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteAccessDeleteTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteAccessDeleteTest', 'tests': '5', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.445Z', 'hostname': 'runnervmee2he', 'time': '0.014'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteAppRoutingPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteAppRoutingPolicyTest', 'tests': '19', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.473Z', 'hostname': 'runnervmee2he', 'time': '0.071'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteReleasePolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteReleasePolicyTest', 'tests': '24', 'skipped': '0', 'failures': '1', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.643Z', 'hostname': 'runnervmee2he', 'time': '0.016'}
+<failure message="java.lang.AssertionError" type="java.lang.AssertionError">java.lang.AssertionError
+	at org.junit.Assert.fail(Assert.java:87)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertTrue(Assert.java:53)
+	at com.wdtt.client.GraphiteReleasePolicyTest.hotfixIsNewerThanBothBrokenReleases(GraphiteReleasePolicyTest.kt:26)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.runRequest(JUnitTestExecutor.java:174)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:84)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestExecutor.accept(JUnitTestExecutor.java:47)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestDefinitionProcessor.processTestDefinition(AbstractJUnitTestDefinitionProcessor.java:65)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.processTestDefinition(SuiteTestDefinitionProcessor.java:53)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestDefinition(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:178)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteFastPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteFastPolicyTest', 'tests': '9', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:15.608Z', 'hostname': 'runnervmee2he', 'time': '0.007'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRepairPolicyTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRepairPolicyTest', 'tests': '13', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.308Z', 'hostname': 'runnervmee2he', 'time': '0.003'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.GraphiteRfRulesTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.GraphiteRfRulesTest', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.312Z', 'hostname': 'runnervmee2he', 'time': '0.004'}
+REPORT test-results/testDebugUnitTest/TEST-com.wdtt.client.ReplaceHashListTest.xml
+JVM SUMMARY {'name': 'com.wdtt.client.ReplaceHashListTest', 'tests': '4', 'skipped': '0', 'failures': '0', 'errors': '0', 'timestamp': '2026-12-24T15:24:16.356Z', 'hostname': 'runnervmee2he', 'time': '0.006'}
+REPORT test-results/testDebugUnitTest/binary/output-events.bin
+REPORT test-results/testDebugUnitTest/binary/results-generic.bin
+REPORT reports/tests/testDebugUnitTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteControlRouteTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRepairPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteReliabilityTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteMultiChannelTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRoutingChoiceTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteServerUpdatePolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteAdminListPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRuntimePolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.AccountWorkersTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteOfflineProfileTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteBypassRuleInputTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteTeamsPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRepair1218Test/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteReleasePolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteReleasePolicyTest/hotfixIsNewerThanBothBrokenReleases.html
+REPORT reports/tests/testDebugUnitTest/css/style.css
+REPORT reports/tests/testDebugUnitTest/css/base-style.css
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRfRulesTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteBootstrapPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.ConnectionStartupPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteRoutingListPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.ReplaceHashListTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteAppRoutingPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteFastPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/js/report.js
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteSshUploadPolicyTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteAutomaticRoutingTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.VkApiJoinTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteAccessDeleteTest/index.html
+REPORT reports/tests/testDebugUnitTest/com.wdtt.client.GraphiteCompatibilityPolicyTest/index.html

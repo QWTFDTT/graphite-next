@@ -1,4 +1,4 @@
-name: Publish verified signed Graphite Next 1.0.0
+name: Publish verified signed Graphite Next 1.0.1
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: graphite-next-stable-100
+  group: graphite-next-stable-101
   cancel-in-progress: false
 jobs:
   publish:

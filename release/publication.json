@@ -1,47 +1,47 @@
 {
   "repository": "QWTFDTT/graphite-next",
-  "tag": "v1.0.0",
+  "tag": "v1.0.1",
   "application_id": "net.graphite.next",
-  "version": "1.0.0",
-  "versionCode": 1,
+  "version": "1.0.1",
+  "versionCode": 2,
   "certificate_sha256": "4393a26331007acda834f5e4945e2fdbb6dde3514070584d40ad269b65ade2cf",
-  "source_commit": "1798fe8b674cec398dd1a0760c5225b12ecd8fcd",
+  "source_commit": "82c370adb65f7555e52f94bfb3b3e429b6e62698",
   "base_url": "https://195.82.146.67:49443",
   "files": [
     {
-      "name": "Graphite-Next-1.0.0-arm64-v8a.apk",
-      "bytes": 28241107,
-      "sha256": "199077c8c7a0f70df4f7bfdc79062d25db05683b958ce5c8bb4f91f655636f10"
+      "name": "Graphite-Next-1.0.1-arm64-v8a.apk",
+      "bytes": 28253395,
+      "sha256": "bfcf22d1e8cf1f4539ff2f9ac87e9e4f8fd0c07c62a48e3ba02b87154ffb850d"
     },
     {
-      "name": "Graphite-Next-1.0.0-armeabi-v7a.apk",
-      "bytes": 28744927,
-      "sha256": "a39defa9b9a3df96990809ba2a37af337958856a002c24297bf3150c54263756"
+      "name": "Graphite-Next-1.0.1-armeabi-v7a.apk",
+      "bytes": 28753119,
+      "sha256": "e96b38048d7e80858294637c7dda35ea363c97677cccd927c3791c74b863ce9a"
     },
     {
-      "name": "Graphite-Next-1.0.0-source.zip",
-      "bytes": 12987676,
-      "sha256": "be5fe5a8a794485615785d27c00a788c8e44b4cb927a3970a2d121d0bfeb640e"
+      "name": "Graphite-Next-1.0.1-universal.apk",
+      "bytes": 44634219,
+      "sha256": "32cb3ed34edaa3cc682d39c0579f332e45beec5f92dc9213a843a3c0f0afe98f"
     },
     {
-      "name": "Graphite-Next-1.0.0-universal.apk",
-      "bytes": 44621931,
-      "sha256": "530bd0a7d7648936e016a278943fda03460b32c5501e2f50f5e7d35963dd67a9"
+      "name": "Graphite-Next-1.0.1-x86_64.apk",
+      "bytes": 28937409,
+      "sha256": "5d08f137cc3e00cf8259f8c5cd7a6ffbbf9ad40f0c0abf084a42c36f5ada7538"
     },
     {
-      "name": "Graphite-Next-1.0.0-x86_64.apk",
-      "bytes": 28925121,
-      "sha256": "137b57689ed27f02148dbaa03c0cceb592fb6c05e4a4f56ae7e548aad594c357"
+      "name": "Graphite-Next-1.0.1-source.zip",
+      "bytes": 12999628,
+      "sha256": "4c14d9dc61642c59d786d82c52dddc556778c11c20ecda4da9fa655803c1aae4"
+    },
+    {
+      "name": "build-report.json",
+      "bytes": 1347,
+      "sha256": "d300d96344f89251cfdc44631725098fb8c2013b80e2ba850a63880903baaa50"
     },
     {
       "name": "SHA256SUMS.txt",
       "bytes": 580,
-      "sha256": "18c75662fe9a000ff00a400a6dec6610db0d610f17fb2030446c643a975cd3e1"
-    },
-    {
-      "name": "build-report.json",
-      "bytes": 2153,
-      "sha256": "3647608e1d84780b46618a1e5ff9019ec8caf52799acdfbb21cc4cfb841f4855"
+      "sha256": "4a1dbbe8ff2dac689e012599e224c7f8cd179dcb61ad11a4b6707635267864a4"
     }
   ]
 }

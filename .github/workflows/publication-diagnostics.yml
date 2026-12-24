@@ -1,0 +1,39 @@
+name: Publication failure details
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publication-diagnostics.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read failed publication logs and retain only sanitized failure details
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api repos/QWTFDTT/graphite-next/actions/runs/51632140102/logs > "$RUNNER_TEMP/publication-logs.zip" 2> "$RUNNER_TEMP/log-access-error.txt" || true
+          python3 - <<'PY'
+          import pathlib,os,zipfile,re
+          t=pathlib.Path(os.environ['RUNNER_TEMP']);p=t/'publication-logs.zip';out=[]
+          if zipfile.is_zipfile(p):
+            with zipfile.ZipFile(p) as z:
+              for n in z.namelist():
+                if n.endswith('.txt') and ('Verify source' in n or 'verify source' in n.lower()):out.append(z.read(n).decode(errors='replace')[-18000:])
+          else:out.append((t/'log-access-error.txt').read_text())
+          s='\n'.join(out) or 'No matching publication log found.'
+          token=os.environ.get('GH_TOKEN','')
+          if token:s=s.replace(token,'[redacted]')
+          s=re.sub(r'gh[opusr]_[A-Za-z0-9_]+','[redacted]',s)
+          p=pathlib.Path('diagnostics/latest-publication-error.txt');p.parent.mkdir(exist_ok=True);p.write_text(s[-20000:])
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add diagnostics/latest-publication-error.txt
+          git diff --cached --quiet || git commit -m 'Record sanitized publication error without weakening checks'
+          git push origin HEAD:main

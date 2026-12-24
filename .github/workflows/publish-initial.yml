@@ -1,0 +1,32 @@
+name: Publish verified signed Graphite Next 1.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['release/publication.json', '.github/workflows/publish-initial.yml']
+permissions:
+  contents: read
+concurrency:
+  group: graphite-next-stable-100
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install public APK verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0"
+      - name: Verify source, tests, four signed APKs and uploaded digests before stable publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release-tools/publish-initial.py

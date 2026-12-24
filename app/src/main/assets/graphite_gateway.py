@@ -74,7 +74,13 @@ def native_https(method,path,form=None,host=''):
             if len(raw)>4194304:raise ApiError(502,'Native response too large')
             return json.loads(raw)
     except urllib.error.HTTPError as e:
-        raise ApiError(e.code if e.code in (400,401,403,404,409,410,429) else 502,'Native administration rejected operation')
+        message='Native administration rejected operation'
+        try:
+            detail=json.loads(e.read(8192)).get('error','')
+            match=re.fullmatch(r'password limit reached \(max (\d{1,6})\)',detail)
+            if e.code==409 and match:message='USER_LIMIT_REACHED:'+match[1]
+        except (ValueError,AttributeError,TypeError):pass
+        raise ApiError(e.code if e.code in (400,401,403,404,409,410,429) else 502,message)
     except (OSError,ValueError):raise ApiError(503,'Native administration unavailable')
 
 def normalized(entry,meta):

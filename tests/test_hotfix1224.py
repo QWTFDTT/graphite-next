@@ -15,4 +15,4 @@ class Hotfix1224Tests(unittest.TestCase):
   self.assertIn('remove("control_relay_1220")',(JAVA/'GraphiteSubscription.kt').read_text())
  def test_upgrade_identity(self):
   text=(ROOT/'app/build.gradle.kts').read_text()
-  for expected in ['applicationId = "net.graphite.next"','versionCode = 1','versionName = "1.0.0"']:self.assertIn(expected,text)
+  for expected in ['applicationId = "net.graphite.next"','versionCode = 2','versionName = "1.0.1"']:self.assertIn(expected,text)

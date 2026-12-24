@@ -112,7 +112,10 @@ func registerGraphiteRoutes(mux *http.ServeMux) {
 			writeAdminError(w, 401, "unauthorized")
 			return
 		}
-		writeAdminJSON(w, 200, map[string]interface{}{"feature": graphiteSubscriptionFeature, "version": "1.1.0", "time": time.Now().Unix(), "maxCalls": 10, "maxWorkersPerCall": 8})
+		dbMutex.Lock()
+        users := len(db.Passwords)
+        dbMutex.Unlock()
+        writeAdminJSON(w, 200, map[string]interface{}{"feature": graphiteSubscriptionFeature, "version": "1.1.0", "time": time.Now().Unix(), "maxCalls": 10, "maxWorkersPerCall": 8, "maxUsers": maxGeneratedPasswords, "userCount": users})
 	})
 }
 

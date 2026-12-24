@@ -70,6 +70,7 @@ fun GraphiteAdminPage() {
     var lastLoadedAt by remember{mutableStateOf<Long?>(null)}
     var editing by remember{mutableStateOf<AdminApiClient.AdminPassword?>(null)};var create by remember{mutableStateOf(false)}
     var pendingDelete by remember{mutableStateOf<Pair<ManagedServer,AdminApiClient.AdminPassword>?>(null)}
+    var pendingUnbind by remember{mutableStateOf<Pair<ManagedServer,List<AdminApiClient.AdminPassword>>?>(null)}
     val vpnRunning by TunnelManager.running.collectAsStateWithLifecycle()
     val vpnConnecting by TunnelManager.isConnecting.collectAsStateWithLifecycle()
     val localSettings=remember{SettingsStore(ctx)}
@@ -150,6 +151,8 @@ fun GraphiteAdminPage() {
                 Button(enabled=!busy&&!backupBusy,onClick={create=true},modifier=Modifier.weight(1f)){Icon(Icons.Outlined.PersonAdd,null);Spacer(Modifier.width(8.dp));Text("Пользователь")}
                 OutlinedButton(enabled=!busy,onClick={refresh(server)}){Icon(Icons.Outlined.Refresh,"Обновить список")}
             }
+            Text("Пользователей: ${entries.size} · привязок устройств: ${entries.sumOf{it.deviceIds.size}}",style=MaterialTheme.typography.bodySmall)
+            OutlinedButton(enabled=!busy&&!backupBusy&&!serverUpdating&&entries.any{it.deviceIds.isNotEmpty()},onClick={pendingUnbind=server to entries.filter{it.deviceIds.isNotEmpty()}},modifier=Modifier.fillMaxWidth()) { Text("Отвязать все устройства…") }
             if(entries.isNotEmpty())OutlinedTextField(query,{query=it},label={Text("Найти пользователя")},singleLine=true,modifier=Modifier.fillMaxWidth(),leadingIcon={Icon(Icons.Outlined.Search,null)})
             lastLoadedAt?.let{updated->Text((if(error.isNotBlank())"Сохранённый список в памяти · " else "Список обновлён · ")+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(updated)),style=MaterialTheme.typography.bodySmall)}
             if(busy&&!listLoaded)Text("Загружаем пользователей…")
@@ -166,11 +169,28 @@ fun GraphiteAdminPage() {
                 }
                 Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
                     TextButton(enabled=!busy,onClick={busy=true;error="";scope.launch{val result=if(entry.isDeactivated)AdminApiClient.activatePassword(server.ip,56002,server.adminApiToken,entry.password) else AdminApiClient.deactivatePassword(server.ip,56002,server.adminApiToken,entry.password);if(result is AdminApiClient.Result.Failure){error=result.message;busy=false}else refresh(server)}}){Text(if(entry.isDeactivated)"Включить" else "Пауза")}
+                    TextButton(enabled=!busy&&entry.deviceIds.isNotEmpty(),onClick={pendingUnbind=server to listOf(entry)}){Text("Отвязать (${entry.deviceIds.size})")}
                     TextButton(enabled=!busy&&graphiteCanDeleteAccess(entry.password,server.adminPassword,activePassword,vpnRunning||vpnConnecting),onClick={pendingDelete=server to entry}){Text("Удалить",color=MaterialTheme.colorScheme.error)}
                 }
             }}}}
         }
         Spacer(Modifier.height(16.dp))
+    }
+    pendingUnbind?.let{(server,users)->
+        val devices=users.sumOf{it.deviceIds.size}
+        AlertDialog(onDismissRequest={if(!busy)pendingUnbind=null},
+            title={Text("Отвязать $devices устройств?")},
+            text={Text("Будут освобождены привязки у ${users.size} пользователей. Их активные подключения прервутся; пароли, подписки и сроки сохранятся. Сначала выключите VPN на старых устройствах: иначе они могут привязаться снова. Это не увеличивает лимит числа пользователей.")},
+            confirmButton={TextButton(enabled=!busy,onClick={
+                pendingUnbind=null
+                if(selected?.id==server.id){busy=true;error="";scope.launch{
+                    try{val count=GraphiteAdminApi.unbindDevices(server,users);status="Отвязано устройств: $count. Подписки сохранены."}
+                    catch(e:CancellationException){throw e}
+                    catch(e:Exception){status="";error=e.message?:"Не все привязки удалось снять. Обновите список."}
+                    finally{refresh(server)}
+                }}
+            }){Text("Отвязать",color=MaterialTheme.colorScheme.error)}},
+            dismissButton={TextButton(enabled=!busy,onClick={pendingUnbind=null}){Text("Отмена")}})
     }
     pendingDelete?.let{(server,entry)->
         AlertDialog(onDismissRequest={if(!busy)pendingDelete=null},
@@ -258,6 +278,7 @@ private fun GraphiteAccessDialog(server:ManagedServer,entry:AdminApiClient.Admin
         if(error.isNotBlank())Text(error,color=MaterialTheme.colorScheme.error)
     }},confirmButton={Button(enabled=!busy&&devices.toIntOrNull() in 1..10&&days.toIntOrNull() in 1..365,onClick={busy=true;error="";scope.launch{
         try {
+            if(entry==null)GraphiteAdminApi.ensureCapacity(server)
             val saved=entry?.vkHash.orEmpty().split(',').map{it.trim()}.filter{it.isNotBlank()}
             val hashes=if(teams){
                 // Teams credentials are created on the client, never through the administrator's VK session.
@@ -274,6 +295,28 @@ private fun GraphiteAccessDialog(server:ManagedServer,entry:AdminApiClient.Admin
 }
 
 object GraphiteAdminApi {
+    suspend fun ensureCapacity(server:ManagedServer)=withContext(Dispatchers.IO){
+        val host=if(server.ip.contains(':'))"[${server.ip}]" else server.ip
+        val request=okhttp3.Request.Builder().url("https://$host:56002/admin/info").header("Authorization","Bearer ${server.adminApiToken}").get().build()
+        GraphiteHttps.client(server.adminCertPin).newCall(request).awaitGraphiteResponse().use{response->
+            check(response.isSuccessful){graphiteAdminMutationError(response.code,null)}
+            val info=JSONObject(response.body?.string().orEmpty())
+            val max=info.optInt("maxUsers",0)
+            if(max>0&&info.optInt("userCount",0)>=max)throw IllegalStateException(graphiteAdminMutationError(409,"USER_LIMIT_REACHED:$max"))
+        }
+    }
+    suspend fun unbindDevices(server:ManagedServer,users:List<AdminApiClient.AdminPassword>):Int {
+        AdminApiClient.configureServer(server.ip,server.adminCertPin)
+        val targets=users.flatMap{user->user.deviceIds.filter{it.isNotBlank()}.map{user.password to it}}.distinct()
+        var done=0
+        for((password,device) in targets){
+            when(AdminApiClient.unbindDevice(server.ip,56002,server.adminApiToken,password,device)){
+                is AdminApiClient.Result.Success->done++
+                is AdminApiClient.Result.Failure->throw IllegalStateException("Подтверждено отвязок: $done из ${targets.size}. Остальные не подтверждены. Обновите список и повторите только для оставшихся устройств.")
+            }
+        }
+        return done
+    }
     fun subscriptionLink(server:ManagedServer,token:String):String {
         val host=if(server.ip.contains(':'))"[${server.ip}]" else server.ip
         return "https://$host:56002/sub/$token#pin="+java.net.URLEncoder.encode(server.adminCertPin,"UTF-8")
@@ -285,7 +328,12 @@ object GraphiteAdminApi {
             val host=if(server.ip.contains(':'))"[${server.ip}]" else server.ip
             val endpoint=if(password==null)"/admin/passwords" else "/admin/passwords/update"
             val request=okhttp3.Request.Builder().url("https://$host:56002$endpoint").header("Authorization","Bearer ${server.adminApiToken}").post(form.build()).build()
-            GraphiteHttps.client(server.adminCertPin).newCall(request).awaitGraphiteResponse().use{require(it.isSuccessful){"Сервер не сохранил изменения: HTTP ${it.code}"}}
+            GraphiteHttps.client(server.adminCertPin).newCall(request).awaitGraphiteResponse().use{response->
+                if(!response.isSuccessful){
+                    val detail=runCatching{JSONObject(response.body?.string().orEmpty()).optString("error")}.getOrNull()
+                    throw IllegalStateException(graphiteAdminMutationError(response.code,detail))
+                }
+            }
         }
     }
 }

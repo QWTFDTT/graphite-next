@@ -3,7 +3,7 @@ R=pathlib.Path(__file__).resolve().parents[1];M=R/'app/src/main'
 class NextIdentity(unittest.TestCase):
  def test_package(self):
   s=(R/'app/build.gradle.kts').read_text()
-  for v in ['applicationId = "net.graphite.next"','versionName = "1.0.0"','versionCode = 1']:self.assertIn(v,s)
+  for v in ['applicationId = "net.graphite.next"','versionName = "1.0.1"','versionCode = 2']:self.assertIn(v,s)
  def test_update_repository(self):
   self.assertIn('private const val GITHUB_REPO = "graphite-next"',(M/'java/com/wdtt/client/update/AppUpdate.kt').read_text())
   self.assertIn('/QWTFDTT/graphite-next/releases/download/',(M/'java/com/wdtt/client/GraphiteReleasePolicy.kt').read_text())

@@ -24,7 +24,7 @@ if sys.argv[1]=='import':
    target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(z.read(member));target.chmod(0o755 if (member.external_attr>>16)&0o111 else 0o644)
  require('applicationId = "net.graphite.next"' in (R/'app/build.gradle.kts').read_text(),'Wrong application')
  subprocess.run(['git','config','user.name','github-actions[bot]'],check=True);subprocess.run(['git','config','user.email','41898282+github-actions[bot]@users.noreply.github.com'],check=True)
- subprocess.run(['git','add','--all'],check=True);subprocess.run(['git','commit','-m','Import Graphite Next 1.0.0 source, GPL license and upstream attribution'],check=True);subprocess.run(['git','push','origin','HEAD:main'],check=True)
+ subprocess.run(['git','add','--all'],check=True);subprocess.run(['git','commit','-m','Import Graphite Next 1.0.1 source, GPL license and upstream attribution'],check=True);subprocess.run(['git','push','origin','HEAD:main'],check=True)
  print('SHA-256-pinned source safely imported. No private key was requested or imported.')
 elif sys.argv[1]=='stage':
  files=sorted((R/'app/build/outputs/apk/release').glob('*.apk'));require(len(files)==4,'Four unsigned APKs are required')
@@ -44,11 +44,11 @@ elif sys.argv[1]=='stage':
  if subprocess.run(['git','diff','--cached','--quiet']).returncode:
   subprocess.run(['git','commit','-m','Record exact source inputs after verified release build'],check=True);subprocess.run(['git','push','origin','HEAD:main'],check=True)
  commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
- subprocess.run(['git','archive','--format=zip','--output',str(OUT/'Graphite-Next-1.0.0-source.zip'),'HEAD'],check=True)
- report={'application_id':'net.graphite.next','version':'1.0.0','versionCode':1,'expected_certificate_sha256':'4393a26331007acda834f5e4945e2fdbb6dde3514070584d40ad269b65ade2cf','signing_state':'unsigned; owner signing required','source_commit':commit,'workflow_run':os.environ['GITHUB_RUN_ID'],'jvm':totals,'python':{'tests':int(match[1]),'failures':0,'errors':0},'client_race_tests':'passed','server_race_tests':'passed','android_release_build':'passed','android_release_lint':'passed','server':json.loads((R/'app/src/main/assets/server-update.json').read_text()),'go_version':subprocess.check_output(['go','version'],text=True).strip(),'device_tests':'Not performed: physical phones, Xiaomi/HyperOS, four-hour VK/TURN, network changes, battery and speed.'}
+ subprocess.run(['git','archive','--format=zip','--output',str(OUT/'Graphite-Next-1.0.1-source.zip'),'HEAD'],check=True)
+ report={'application_id':'net.graphite.next','version':'1.0.1','versionCode':2,'expected_certificate_sha256':'4393a26331007acda834f5e4945e2fdbb6dde3514070584d40ad269b65ade2cf','signing_state':'unsigned; owner signing required','source_commit':commit,'workflow_run':os.environ['GITHUB_RUN_ID'],'jvm':totals,'python':{'tests':int(match[1]),'failures':0,'errors':0},'client_race_tests':'passed','server_race_tests':'passed','android_release_build':'passed','android_release_lint':'passed','server':json.loads((R/'app/src/main/assets/server-update.json').read_text()),'go_version':subprocess.check_output(['go','version'],text=True).strip(),'device_tests':'Not performed: physical phones, Xiaomi/HyperOS, four-hour VK/TURN, network changes, battery and speed.'}
  (OUT/'build-report-unsigned.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
- with zipfile.ZipFile(OUT/'Graphite-Next-1.0.0-UNSIGNED-BUILD.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+ with zipfile.ZipFile(OUT/'Graphite-Next-1.0.1-UNSIGNED-BUILD.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
   for p in files:z.write(p,'unsigned/'+p.name)
-  z.write(OUT/'Graphite-Next-1.0.0-source.zip','Graphite-Next-1.0.0-source.zip');z.write(OUT/'build-report-unsigned.json','build-report-unsigned.json')
+  z.write(OUT/'Graphite-Next-1.0.1-source.zip','Graphite-Next-1.0.1-source.zip');z.write(OUT/'build-report-unsigned.json','build-report-unsigned.json')
  print(json.dumps({'source_commit':commit,'jvm':totals,'python':report['python']}))
 else:raise SystemExit('Unknown mode')

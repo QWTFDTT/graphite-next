@@ -1,5 +1,5 @@
 # Strict fresh verification after fixing legacy tile API and content-URI manifest errors.
-name: Bootstrap Graphite Next 1.0.0 verified build
+name: Bootstrap Graphite Next 1.0.1 verified build
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: graphite-next-bootstrap-100
+  group: graphite-next-bootstrap-101
   cancel-in-progress: false
 jobs:
   build:
@@ -29,6 +29,8 @@ jobs:
           cache-dependency-path: |
             go_client/go.sum
             go.sum
+      - name: Normalize changed Go source
+        run: gofmt -w server/admin_quota_test.go server/graphite_subscriptions.go
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -71,7 +73,7 @@ jobs:
         run: |
           set -euo pipefail
           COMMIT="$(git rev-parse HEAD)"
-          gh release create build-1.0.0 "$RUNNER_TEMP/graphite-next-build/Graphite-Next-1.0.0-UNSIGNED-BUILD.zip" --repo QWTFDTT/graphite-next --target "$COMMIT" --prerelease --latest=false --title 'INTERNAL unsigned build — НЕ устанавливать' --notes 'Временный технический ZIP: неподписанные APK, исходники и результаты проверок. Это НЕ готовый выпуск приложения. Оригинальный приватный ключ владельца не запрашивался; он используется отдельно. После подписания этот технический prerelease будет удалён. Real-device and four-hour VK/TURN tests have not been performed.'
+          gh release create build-1.0.1 "$RUNNER_TEMP/graphite-next-build/Graphite-Next-1.0.1-UNSIGNED-BUILD.zip" --repo QWTFDTT/graphite-next --target "$COMMIT" --prerelease --latest=false --title 'INTERNAL unsigned build — НЕ устанавливать' --notes 'Временный технический ZIP: неподписанные APK, исходники и результаты проверок. Это НЕ готовый выпуск приложения. Оригинальный приватный ключ владельца не запрашивался; он используется отдельно. После подписания этот технический prerelease будет удалён. Real-device and four-hour VK/TURN tests have not been performed.'
       - name: Preserve actual JVM or lint failure diagnostics
         if: failure()
         run: |
@@ -89,7 +91,7 @@ jobs:
             try:x=ET.parse(p).getroot()
             except ET.ParseError:continue
             for e in x.iter():
-              if e.tag in ('failure','error') or e.tag=='issue' and e.get('severity') in ('Error','Fatal'):out.append(ET.tostring(e,encoding='unicode')[:10000])
+              if e.tag in ('failure','error') or e.tag=='issue' and e.get('severity') in ('Error','Fatal'):out.append(ET.tostring(e,encoding='unicode')[:10100])
           p=pathlib.Path('diagnostics/latest-build-errors.txt');p.parent.mkdir(exist_ok=True);p.write_text('\n'.join(out)[-45000:]+'\n')
           PY
           git config user.name 'github-actions[bot]'
@@ -101,7 +103,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: next-100-test-reports
+          name: next-101-test-reports
           if-no-files-found: ignore
           path: |
             app/build/reports/

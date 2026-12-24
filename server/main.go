@@ -45,7 +45,7 @@ func main() {
 		if flag.NArg() != 0 {
 			os.Exit(2)
 		}
-		fmt.Println(`{"family":"graphite-subscription-v1","revision":"1.2.8","worker_generation":true}`)
+		fmt.Println(`{"family":"graphite-subscription-v1","revision":"1.2.9","worker_generation":true}`)
 		return
 	}
 	dns = *dnsFlag

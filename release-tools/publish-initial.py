@@ -48,7 +48,17 @@ checks=dict(line.split('  ',1)[::-1] for line in (O/'SHA256SUMS.txt').read_text(
 for name,digest in checks.items():ok(sha(O/name)==digest,'Checksum mismatch')
 ok(gh('api',f'repos/{REPO}/commits/'+m['source_commit'],'--jq','.sha').strip()==m['source_commit'],'Source commit does not exist')
 releases=json.loads(gh('api',f'repos/{REPO}/releases?per_page=100'));ok(not any(r['tag_name']==TAG for r in releases),'Refusing to overwrite an existing release or draft')
-subprocess.run(['gh','release','create',TAG,*[str(O/f['name']) for f in m['files']],'--repo',REPO,'--target',m['source_commit'],'--title','Graphite Next 1.0.1 — лимит пользователей и отвязка устройств','--notes-file','RELEASE-NOTES-1.0.1.md','--draft'],check=True)
+# GitHub's repository token publishes at its own approved workflow commit.
+# Refuse any change to product/test sources since the exact built commit.
+subprocess.run(['git','fetch','--no-tags','--depth=1','origin',m['source_commit']],check=True)
+publication_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+ok(publication_commit==os.environ['GITHUB_SHA'],'Checkout does not match approved workflow commit')
+changed=set(subprocess.check_output(['git','diff','--name-only',m['source_commit'],publication_commit],text=True).splitlines())
+publication_only={'release/publication.json','release-tools/publish-initial.py','.github/workflows/publish-initial.yml','bootstrap/delivery-ca.crt','.github/workflows/publication-diagnostics.yml','diagnostics/latest-publication-error.txt'}
+ok(changed<=publication_only,'Product source changed since tests: refusing publication without a new build')
+notes=O/'release-notes.md'
+notes.write_text((R/'RELEASE-NOTES-1.0.1.md').read_text()+'\nBuild provenance: tested/built source '+m['source_commit']+'. Publication tag '+publication_commit+' has identical product and test sources; differences are allowlisted publication infrastructure only.\n')
+subprocess.run(['gh','release','create',TAG,*[str(O/f['name']) for f in m['files']],'--repo',REPO,'--target',publication_commit,'--title','Graphite Next 1.0.1 — лимит пользователей и отвязка устройств','--notes-file',str(notes),'--draft'],check=True)
 release=None
 for attempt in range(20):
  releases=json.loads(gh('api',f'repos/{REPO}/releases?per_page=100'));release=next(r for r in releases if r['tag_name']==TAG)

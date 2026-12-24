@@ -1,3 +1,4 @@
+# Publish the verified product tree at the approved workflow commit.
 name: Publish verified signed Graphite Next 1.0.1
 on:
   push:

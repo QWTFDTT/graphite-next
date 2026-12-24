@@ -1,0 +1,41 @@
+name: Read sanitized initial compiler diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-diagnostics.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read this repository's failed build log
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/QWTFDTT/graphite-next/actions/jobs/159528965422/logs > "$RUNNER_TEMP/failed-build.log"
+      - name: Extract compiler errors only
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,re
+          lines=(pathlib.Path(os.environ['RUNNER_TEMP'])/'failed-build.log').read_text().splitlines()
+          chosen=set()
+          for i,line in enumerate(lines):
+            if re.search(r'\be: |\berror:|FAILURE:|What went wrong|Execution failed|Caused by:|tests completed|tests failed|FAILED',line):
+              chosen.update(range(max(0,i-2),min(len(lines),i+7)))
+          text='\n'.join(lines[i] for i in sorted(chosen))[-35000:]
+          text=re.sub(r'(?:ghs_|github_pat_)[A-Za-z0-9_]+','[redacted]',text)
+          target=pathlib.Path('diagnostics/initial-build-errors.txt');target.parent.mkdir(exist_ok=True);target.write_text(text+'\n')
+          print(text)
+          PY
+      - name: Record sanitized diagnostics without changing application source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add diagnostics/initial-build-errors.txt
+          git diff --cached --quiet || git commit -m 'Record sanitized initial compiler errors'
+          git push origin HEAD:main

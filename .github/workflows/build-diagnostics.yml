@@ -14,28 +14,32 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
-      - name: Read this repository's failed build log
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api repos/QWTFDTT/graphite-next/actions/jobs/159528965422/logs > "$RUNNER_TEMP/failed-build.log"
-      - name: Extract compiler errors only
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51612793509
+          name: next-100-test-reports
+          path: /tmp/next-test-reports
+      - name: Extract failed tests and lint errors
         run: |
           python3 - <<'PY'
-          import os,pathlib,re
-          lines=(pathlib.Path(os.environ['RUNNER_TEMP'])/'failed-build.log').read_text().splitlines()
-          chosen=set()
-          for i,line in enumerate(lines):
-            if re.search(r'\be: |\berror:|FAILURE:|What went wrong|Execution failed|Caused by:|tests completed|tests failed|FAILED',line):
-              chosen.update(range(max(0,i-2),min(len(lines),i+7)))
-          text='\n'.join(lines[i] for i in sorted(chosen))[-35000:]
-          text=re.sub(r'(?:ghs_|github_pat_)[A-Za-z0-9_]+','[redacted]',text)
-          target=pathlib.Path('diagnostics/initial-build-errors.txt');target.parent.mkdir(exist_ok=True);target.write_text(text+'\n')
-          print(text)
+          import pathlib,xml.etree.ElementTree as ET
+          out=[]
+          for p in pathlib.Path('/tmp/next-test-reports').rglob('*'):
+            if p.is_file():out.append('REPORT '+str(p.relative_to('/tmp/next-test-reports')))
+            if p.suffix!='.xml':continue
+            try:root=ET.parse(p).getroot()
+            except ET.ParseError:continue
+            if root.tag=='testsuite':out.append('JVM SUMMARY '+str(root.attrib))
+            for e in root.iter():
+              if e.tag in ('failure','error') or e.tag=='issue' and e.get('severity') in ('Error','Fatal'):
+                out.append(ET.tostring(e,encoding='unicode')[:14000])
+          target=pathlib.Path('diagnostics/initial-build-errors.txt');target.parent.mkdir(exist_ok=True);target.write_text('\n'.join(out)[-55000:]+'\n')
           PY
-      - name: Record sanitized diagnostics without changing application source
+      - name: Record public-source test diagnostics
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add diagnostics/initial-build-errors.txt
-          git diff --cached --quiet || git commit -m 'Record sanitized initial compiler errors'
+          git diff --cached --quiet || git commit -m 'Record actual failed JVM or lint checks'
           git push origin HEAD:main

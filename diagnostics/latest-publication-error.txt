@@ -1,0 +1,19 @@
+﻿2026-12-24T17:13:35.7351637Z ##[group]Run python3 release-tools/publish-initial.py
+2026-12-24T17:13:35.7351951Z [36;1mpython3 release-tools/publish-initial.py[0m
+2026-12-24T17:13:35.7383830Z shell: /usr/bin/bash -e {0}
+2026-12-24T17:13:35.7384124Z env:
+2026-12-24T17:13:35.7384308Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-24T17:13:35.7384589Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+2026-12-24T17:13:35.7384812Z   MAVEN_ARGS: -ntp
+2026-12-24T17:13:35.7386312Z   GH_TOKEN: ***
+2026-12-24T17:13:35.7386437Z ##[endgroup]
+2026-12-24T17:13:53.1974863Z HTTP 403: Resource not accessible by integration (https://api.github.com/repos/QWTFDTT/graphite-next/releases)
+2026-12-24T17:13:53.2333013Z Traceback (most recent call last):
+2026-12-24T17:13:53.2336063Z   File "/home/runner/work/graphite-next/graphite-next/release-tools/publish-initial.py", line 51, in <module>
+2026-12-24T17:13:53.2337630Z     subprocess.run(['gh','release','create',TAG,*[str(O/f['name']) for f in m['files']],'--repo',REPO,'--target',m['source_commit'],'--title','Graphite Next 1.0.1 — лимит пользователей и отвязка устройств','--notes-file','RELEASE-NOTES-1.0.1.md','--draft'],check=True)
+2026-12-24T17:13:53.2338988Z     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-24T17:13:53.2339582Z   File "/usr/lib/python3.14/subprocess.py", line 578, in run
+2026-12-24T17:13:53.2340165Z     raise CalledProcessError(retcode, process.args,
+2026-12-24T17:13:53.2340507Z                              output=stdout, stderr=stderr)
+2026-12-24T17:13:53.2499412Z subprocess.CalledProcessError: Command '['gh', 'release', 'create', 'v1.0.1', '/home/runner/work/_temp/verified-release/Graphite-Next-1.0.1-arm64-v8a.apk', '/home/runner/work/_temp/verified-release/Graphite-Next-1.0.1-armeabi-v7a.apk', '/home/runner/work/_temp/verified-release/Graphite-Next-1.0.1-universal.apk', '/home/runner/work/_temp/verified-release/Graphite-Next-1.0.1-x86_64.apk', '/home/runner/work/_temp/verified-release/Graphite-Next-1.0.1-source.zip', '/home/runner/work/_temp/verified-release/build-report.json', '/home/runner/work/_temp/verified-release/SHA256SUMS.txt', '--repo', 'QWTFDTT/graphite-next', '--target', '82c370adb65f7555e52f94bfb3b3e429b6e62698', '--title', 'Graphite Next 1.0.1 — лимит пользователей и отвязка устройств', '--notes-file', 'RELEASE-NOTES-1.0.1.md', '--draft']' returned non-zero exit status 1.
+2026-12-24T17:13:53.2508243Z ##[error]Process completed with exit code 1.

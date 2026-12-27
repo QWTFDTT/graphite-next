@@ -1,9 +1,44 @@
 # Graphite Next 1.0.2
 
-Scoped credential errors, synchronized process-bound replies, bounded manual recovery for optional guest groups, and the TARVIS v24 stale-credential failure guard. The embedded broker preserves its queue-wait fix. Exported diagnostics report the actual provider and transport.
+**27 декабря 2026 · Android 9+**
 
-Identity: net.graphite.next; versionCode 3; original signing certificate required. Install over the current application; do not uninstall or clear its data. Disconnect and explicitly reconnect after updating. Provider cooldowns, authentication, cryptography, quotas, subscriptions, and device bindings remain in force.
+Исправление восстановления TURN-каналов и обработки авторизации. Основное изменение: сбой одной группы больше не прерывает получение данных для остальных групп.
 
-Real-phone acceptance, 80 simultaneous workers, every mobile network, and long-duration stability are not established by automated build checks.
+## Исправления
 
-Upstream reviewed and selectively adapted under GPL-3.0: https://github.com/Ivan4537/WDTT-Plus/commit/838e36beaa97d08c12c1448d9c9d97918eed78d3
+- **Независимые группы каналов.** Ошибки получения TURN-данных привязаны к своему запросу, а не ко всему подключению.
+- **Защита при переподключении.** Ответы от старого процесса не попадают в новый процесс VPN.
+- **Восстановление недостающих групп.** Добавлен ограниченный повтор при ручном подключении; паузы, квоты и ограничения VK/VK Teams сохраняются.
+- **Обновление учётных данных.** Перенесён совместимый фикс TARVIS v24: запоздалый ответ об ошибке не сбрасывает уже заменённые данные авторизации.
+- **Диагностика.** Отображаются фактический транспорт и источник TURN-данных.
+
+## Какой APK выбрать
+
+| Файл | Назначение |
+| --- | --- |
+| `Graphite-Next-1.0.2-arm64-v8a.apk` | **Рекомендуется для большинства современных телефонов** |
+| `Graphite-Next-1.0.2-armeabi-v7a.apk` | 32-битные ARM-устройства |
+| `Graphite-Next-1.0.2-x86_64.apk` | Совместимые устройства и эмуляторы |
+| `Graphite-Next-1.0.2-universal.apk` | Все три архитектуры; выбирайте, если не уверены |
+
+## Установка обновления
+
+Установите APK **поверх Graphite Next 1.0.x**. Не удаляйте приложение и не очищайте данные. Сохранены `net.graphite.next` и прежний ключ подписи; `versionCode` повышен до 3. После установки переподключите VPN вручную.
+
+Этот стабильный релиз доступен встроенной проверке обновлений. Автоматическая проверка запускается по расписанию приложения; для получения сразу используйте ручную проверку.
+
+## Проверки выпуска
+
+- 231 Android JVM-тест: без ошибок и пропусков.
+- 221 Python-тест: успешно.
+- Go race-тесты клиента и сервера: успешно.
+- Release lint, оптимизация R8 и сборка всех четырёх APK: успешно.
+- Проверены оригинальная подпись, версия, архитектуры, 16-КБ выравнивание и соответствие встроенных компонентов исходникам.
+
+В Assets также приложены исходники сборки по GPLv3, `SHA256SUMS.txt` и `build-report-1.0.2.json`. Приватных ключей и пользовательских конфигураций в них нет.
+
+## Известные ограничения
+
+Исправления не отменяют лимиты и временные паузы TURN-провайдера. Работа всех 80 потоков, длительный сеанс, скорость и поведение на конкретном телефоне требуют проверки на устройстве и не подтверждаются одним прохождением автотестов.
+
+[Полная история изменений](https://github.com/QWTFDTT/graphite-next/compare/v1.0.1...v1.0.2) · [Техническая информация о выпуске](https://github.com/QWTFDTT/graphite-next/blob/v1.0.2/docs/releases/1.0.2.md)

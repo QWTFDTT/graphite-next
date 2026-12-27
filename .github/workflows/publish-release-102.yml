@@ -1,0 +1,51 @@
+name: Publish Graphite Next 1.0.2
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-release-102.yml'
+      - 'release/1.0.2/publication.json'
+      - 'release-tools/publish-1.0.2.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: graphite-next-release-102
+  cancel-in-progress: false
+jobs:
+  publish:
+    name: Verify signed artifacts and publish stable release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install APK verification tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" 'build-tools;37.0.0'
+      - name: Verify source, owner signatures, tests and uploaded digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 release-tools/publish-1.0.2.py 2>&1 | tee "$RUNNER_TEMP/publication.log"
+      - name: Preserve publication audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-1.0.2-publication-audit
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/publication.log

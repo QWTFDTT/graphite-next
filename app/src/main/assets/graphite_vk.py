@@ -178,7 +178,9 @@ class Broker:
         return base.rstrip('/')+'/fb.do'
 
     def _join(self,hashed):
-        if not self.join_gate.acquire(timeout=1):raise BrokerError(503,'VK_BROKER_BUSY')
+        # Wait for local capacity instead of failing healthy concurrent cold batches.
+        # Keep the three-join VK concurrency cap and all upstream backoff unchanged.
+        if not self.join_gate.acquire(timeout=15):raise BrokerError(503,'VK_BROKER_BUSY')
         try:
             session,response=self._vk('messages.getCallToken',{})
             if not isinstance(response,dict) or not response.get('token'):raise BrokerError(502,'VK_INVALID_RESPONSE')

@@ -28,8 +28,8 @@ class GraphiteReleasePolicyTest {
  }
  @Test fun nextHasIndependentInitialVersionSpace(){
   assertEquals("net.graphite.next",BuildConfig.APPLICATION_ID)
-  assertEquals("1.0.1",BuildConfig.VERSION_NAME)
-  assertEquals(2,BuildConfig.VERSION_CODE)
+  assertEquals("1.0.2",BuildConfig.VERSION_NAME)
+  assertEquals(3,BuildConfig.VERSION_CODE)
   assertTrue(isNewerVersion("1.0.0",BuildConfig.VERSION_NAME))
   assertTrue(isNewerVersion("0.9.0",BuildConfig.VERSION_NAME))
   assertFalse(isNewerVersion(BuildConfig.VERSION_NAME,BuildConfig.VERSION_NAME))

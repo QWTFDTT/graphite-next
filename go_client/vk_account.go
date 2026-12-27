@@ -48,6 +48,31 @@ func init() {
 // TurnCredsResultChan receives TURN credentials from Android stdin handler.
 var TurnCredsResultChan = make(chan turnCredsPayload, 1)
 
+type turnCredsFailure struct {
+	Sequence uint64
+	Code     string
+}
+
+var turnCredsFailureSequence atomic.Uint64
+
+// Protected by injectedCredsMu. Failures belong to one credential link only.
+var turnCredsFailures = make(map[string]turnCredsFailure)
+
+func accountFailureSequence(link string) uint64 {
+	injectedCredsMu.RLock()
+	defer injectedCredsMu.RUnlock()
+	return turnCredsFailures[link].Sequence
+}
+func accountFailureAfter(link string, sequence uint64) error {
+	injectedCredsMu.RLock()
+	failure := turnCredsFailures[link]
+	injectedCredsMu.RUnlock()
+	if failure.Sequence > sequence {
+		return fmt.Errorf("TURN channel credential preparation failed: %s", failure.Code)
+	}
+	return nil
+}
+
 func setVkAuthMode(mode string) string {
 	mode = strings.ToLower(strings.TrimSpace(mode))
 	if mode != "anonymous" {
@@ -98,6 +123,7 @@ func injectTurnCreds(link, user, pass string, urls []string) {
 	}
 	injectedCredsMu.Lock()
 	defer injectedCredsMu.Unlock()
+	delete(turnCredsFailures, link)
 	injectedCredsByLink[link] = injectedTurnCreds{
 		Username:  user,
 		Password:  pass,
@@ -153,6 +179,25 @@ func loadVkCredsFile(path string) error {
 func handleTurnCredsStdinLine(line string) {
 	line = strings.TrimPrefix(line, "TURN_CREDS|")
 	if strings.HasPrefix(line, "error:") {
+		// New Android replies identify the failed link; never broadcast a
+		// channel-specific failure as cancellation to an unrelated waiter.
+		fields := strings.SplitN(strings.TrimPrefix(line, "error:"), "|", 2)
+		if len(fields) == 2 {
+			link := strings.TrimSpace(fields[0])
+			if link == "" || len(link) > 2048 || strings.ContainsAny(link, "\r\n\x00") {
+				return
+			}
+			code := "UNAVAILABLE"
+			switch fields[1] {
+			case "NETWORK", "BUSY", "UNAVAILABLE", "DENIED", "CANCELLED":
+				code = fields[1]
+			}
+			injectedCredsMu.Lock()
+			turnCredsFailures[link] = turnCredsFailure{Sequence: turnCredsFailureSequence.Add(1), Code: code}
+			injectedCredsMu.Unlock()
+			return
+		}
+		// Compatibility: an old host's explicit unscoped cancellation.
 		drainTurnCredsResult()
 		TurnCredsResultChan <- turnCredsPayload{}
 		return
@@ -191,6 +236,7 @@ func requestAccountTurnCreds(ctx context.Context, link string, streamID int) (st
 		return u, p, urls, nil
 	}
 
+	failureSequence := accountFailureSequence(link)
 	fmt.Printf("VK_AUTH_REQUIRED|%s\n", link)
 	waitCtx, cancel := context.WithTimeout(ctx, 100*time.Second)
 	defer cancel()
@@ -199,6 +245,9 @@ func requestAccountTurnCreds(ctx context.Context, link string, streamID int) (st
 	for {
 		if u, p, urls, ok := getInjectedTurnCreds(link); ok {
 			return u, p, urls, nil
+		}
+		if err := accountFailureAfter(link, failureSequence); err != nil {
+			return "", "", nil, err
 		}
 		select {
 		case payload := <-TurnCredsResultChan:

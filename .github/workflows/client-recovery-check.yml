@@ -1,0 +1,46 @@
+name: Android credential recovery validation
+on:
+  pull_request:
+    branches: [main]
+    paths: ['app/**', 'go_client/**', '.github/workflows/client-recovery-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-recovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GOMAXPROCS: '2'
+      GOFLAGS: '-p=2'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go_client/go.mod
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android compile dependencies
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" 'platforms;android-37.2' 'build-tools;37.0.0' 'ndk;29.0.14206865'
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+      - name: Android unit tests, strict lint and unsigned release compilation
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
+      - name: Keep test reports only; do not publish or sign APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-credential-recovery-reports
+          if-no-files-found: ignore
+          path: |
+            app/build/reports/
+            app/build/test-results/

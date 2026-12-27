@@ -25,6 +25,7 @@ object GraphiteServerTurn {
     private var guestProfile=""
     private var guestAliases=emptyList<String>()
     private val guestAllocations=mutableMapOf<String,GraphiteTeams.Allocation>()
+    private var guestPendingRetryBudget=GraphitePendingRetryBudget(false,1)
     private var localAdminId=""
     private var localAdminLink=""
     private var localHashes=emptySet<String>()
@@ -165,6 +166,9 @@ object GraphiteServerTurn {
         store.save(peer,aliases.joinToString(","),"",cfg.workers.value,"udp",9000,serverAccountWorkers=cfg.workers.value)
         store.saveVkAuthMode("account");store.saveTurnHosts("")
         guestProfile=profile;guestAliases=aliases;guestAllocations.clear();guestAllocations[aliases.first()]=first;localAdminId="";localAdminLink="";localHashes=emptySet()
+        // One manual Connect may acknowledge one old uncertain attempt per optional group.
+        // Background preparation and subsequent refreshes receive no new retry budget.
+        guestPendingRetryBudget=GraphitePendingRetryBudget(explicit,desired)
         cachedLink=cfg.subscription.value;cached=allocations;cachedUntil=until
         cfg.preparedCalls.value=allocations.size;cfg.assignedCalls.value=desired
         cfg.limitSyncStatus.value="Первый канал готов; остальные ${desired-1} добавляются после запуска. Лимит: $desired × ${cfg.workers.value}."
@@ -206,7 +210,10 @@ object GraphiteServerTurn {
                 if(hashes.size>1)return@withLock cached.filterKeys{it in hashes}
                 val alias=hashes.single();val index=guestAliases.indexOf(alias)
                 val saved=guestAllocations[alias]
-                val allocation=if(!force&&saved!=null&&saved.expiresAt>System.currentTimeMillis()+15000)saved else GraphiteTeams.fetch(context,profile,false,index)
+                val allocation=if(!force&&saved!=null&&saved.expiresAt>System.currentTimeMillis()+15000)saved else {
+                    val explicitRetry=guestPendingRetryBudget.consume(index)
+                    GraphiteTeams.fetch(context,profile,explicitRetry,index)
+                }
                 require(activeCfg.activeTransport.value=="teams"&&GraphiteTeamsPolicy.profileKey(store.peer.first(),store.connectionPassword.first())==profile){"Профиль изменился"}
                 guestAllocations[alias]=allocation;cached=cached+(alias to allocation.creds)
                 activeCfg.preparedCalls.value=guestAllocations.size

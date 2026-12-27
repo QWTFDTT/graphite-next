@@ -85,7 +85,7 @@ func allocateTURNOnce(ctx context.Context, target turnTarget, peer *net.UDPAddr,
 			return fail(ctx.Err())
 		}
 		if isAuthError(err) {
-			handleAuthError(creds.CacheStreamID)
+			handleAuthError(creds.CacheStreamID, creds.User, creds.Pass)
 		}
 		return fail(fmt.Errorf("TURN Allocate: %w", err))
 	}

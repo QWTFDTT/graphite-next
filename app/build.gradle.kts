@@ -16,6 +16,7 @@ android {
         ?.ifEmpty { null }
         ?: listOf("arm64-v8a", "armeabi-v7a", "x86_64")
 
+    buildToolsVersion = "37.0.0"
     namespace = "com.wdtt.client"   
     compileSdk { version = release(37) { minorApiLevel = 2 } }
     
@@ -23,8 +24,8 @@ android {
         applicationId = "net.graphite.next"
         minSdk = 28
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -215,3 +216,6 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
+
+// Bound test-worker memory on the two-core build host.
+tasks.withType<Test>().configureEach { maxHeapSize = "192m" }

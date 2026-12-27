@@ -39,7 +39,7 @@ object TunnelManager {
     // 100% защита от утечек: единый управляемый глобальный Scope
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private var process: Process? = null
+    @Volatile private var process: Process? = null
     private var readerJob: Job? = null
     private var watchdogJob: Job? = null
     private var detailedLogsJob: Job? = null
@@ -959,7 +959,7 @@ object TunnelManager {
                         val hash = lineTrim.substringAfter("VK_AUTH_REQUIRED|").trim()
                         if (hash.isNotEmpty()) {
                             launch {
-                                handleVkAuthRequired(hash)
+                                handleVkAuthRequired(hash, observedProcess)
                             }
                         }
                         return@forEachLine
@@ -2006,9 +2006,9 @@ object TunnelManager {
     }
 
     /** Одна строка-команда в stdin Go-процесса. false — процесса нет или запись не удалась. */
-    private fun writeGoCommand(command: String): Boolean {
+    private fun writeGoCommand(command: String, expectedProcess: Process? = null): Boolean {
         val proc = process
-        if (proc == null || !proc.isAlive) return false
+        if (proc == null || !proc.isAlive || (expectedProcess != null && proc !== expectedProcess)) return false
         return synchronized(goStdinLock) {
             runCatching {
                 proc.outputStream.write("$command\n".toByteArray(Charsets.UTF_8))
@@ -2027,52 +2027,38 @@ object TunnelManager {
         writeGoCommand(if (on) "SCREEN_ON" else "SCREEN_OFF")
     }
 
-    private suspend fun handleVkAuthRequired(hash: String) {
+    private suspend fun handleVkAuthRequired(hash: String, requestProcess: Process) {
+        if (process !== requestProcess || !requestProcess.isAlive) return
         val ctx = lastContext?.get()
         if (ctx == null) {
-            writeTurnCredsError()
+            writeTurnCredsError(hash, requestProcess)
             return
         }
         updateLog("vk_auth_refresh", "[VK Auth] Обновление TURN для ${hash.take(8)}…", 5, false)
         try {
-            // Посреди сессии окно входа открываем только без сессии VK: с ней
-            // сбой — это сам звонок, и остальные ссылки продолжают работать.
-            val result = Result.success(GraphiteServerTurn.credentials(ctx,listOf(hash),force=true)[hash]
-                ?:error("Сервер не выдал параметры подключения"))
-            val creds = result.getOrElse {
-                writeTurnCredsError()
-                updateLog("vk_auth_refresh_fail", "[VK Auth] Ошибка: ${it.message}", 99, true)
-                return
-            }
-            writeTurnCreds(hash, creds)
+            val creds = GraphiteServerTurn.credentials(ctx,listOf(hash),force=true)[hash]
+                ?: error("Сервер не выдал параметры подключения")
+            if (process !== requestProcess) return
+            writeTurnCreds(hash, creds, requestProcess)
             updateLog("vk_auth_refresh_ok", "[VK Auth] TURN обновлены", 5, false)
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) {
-            writeTurnCredsError()
+            if (process !== requestProcess) return
+            writeTurnCredsError(hash, requestProcess)
             updateLog("vk_auth_refresh_fail", "VK auth: ${e.message}", 99, true)
         }
     }
 
-    private fun writeTurnCreds(hash: String, creds: VkTurnCreds) {
-        val proc = process
-        if (proc == null || !proc.isAlive) return
-        try {
-            val line = VkAuthWebViewManager.encodeTurnCredsPayload(hash, creds)
-            proc.outputStream.write(line.toByteArray(Charsets.UTF_8))
-            proc.outputStream.flush()
-        } catch (e: Exception) {
-            updateLog("vk_auth_write_err", "Ошибка записи TURN: ${e.message}", 200, true)
+    private fun writeTurnCreds(hash: String, creds: VkTurnCreds, expectedProcess: Process) {
+        val line = VkAuthWebViewManager.encodeTurnCredsPayload(hash, creds).trimEnd('\r', '\n')
+        if (!writeGoCommand(line, expectedProcess) && process === expectedProcess) {
+            updateLog("vk_auth_write_err", "Ошибка записи TURN в процесс", 200, true)
         }
     }
 
-    private fun writeTurnCredsError() {
-        val proc = process
-        if (proc == null || !proc.isAlive) return
-        try {
-            proc.outputStream.write("TURN_CREDS|error:cancelled\n".toByteArray(Charsets.UTF_8))
-            proc.outputStream.flush()
-        } catch (_: Exception) {
-        }
+    private fun writeTurnCredsError(hash: String, expectedProcess: Process) {
+        if (!hash.matches(Regex("[A-Za-z0-9_-]{1,1024}"))) return
+        writeGoCommand("TURN_CREDS|error:$hash|UNAVAILABLE", expectedProcess)
     }
 
     fun clearLogs() {
@@ -2154,7 +2140,10 @@ object TunnelManager {
             appendLine("Captcha: ${p.captchaMode}/${p.captchaSolveMethod}")
             appendLine("DNS: ${p.goDnsArg}")
             appendLine("Без DTLS: ${p.noDtls}")
-            appendLine("TURN-транспорт: ${p.turnTransport}")
+            appendLine("TURN-транспорт фактический: ${SettingsStore.TURN_TRANSPORT_AUTO}")
+            appendLine("TURN-транспорт сохранённый: ${p.turnTransport}")
+            val provider=lastContext?.get()?.let { GraphiteConfig.get(it).activeTransport.value }.orEmpty()
+            appendLine("Провайдер подключения: ${if(provider=="teams") "VK Teams" else if(provider.isNotBlank()) "VK TURN" else "не определён"}")
             appendLine("Свои TURN-адреса: ${p.turnHosts.ifBlank { "нет" }}")
             append("Подробные логи: ${p.detailedLogs}")
         }

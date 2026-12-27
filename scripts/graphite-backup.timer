@@ -1,0 +1,8 @@
+[Unit]
+Description=Daily verified Graphite configuration backup
+[Timer]
+OnCalendar=*-*-* 04:15:00
+RandomizedDelaySec=10m
+Persistent=true
+[Install]
+WantedBy=timers.target

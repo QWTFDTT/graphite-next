@@ -1,0 +1,20 @@
+[Unit]
+Description=Read-only Graphite local health checks
+After=network-online.target wdtt.service graphite-control.service
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+StateDirectory=graphite-maintenance
+StateDirectoryMode=0700
+ExecStart=/usr/local/sbin/graphite-maintenance health
+ReadWritePaths=/var/lib/graphite-maintenance
+TimeoutStartSec=25
+MemoryMax=96M
+TasksMax=16
